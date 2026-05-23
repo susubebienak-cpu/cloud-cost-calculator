@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Cost Calculator - Estimate AWS/GCP/Azure Costs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(250, 112, 154, 0.3);
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #f0f0f0;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1em;
+            color: #e0e0e0;
+            opacity: 0.9;
+        }
+
+        .provider-badges {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .provider-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(250, 112, 154, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #fa709a;
+            box-shadow: 0 10px 30px rgba(250, 112, 154, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #fa709a;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+        }
+
+        .demo-section {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 40px;
+            border-radius: 12px;
+            margin: 40px 0;
+            border: 1px solid rgba(250, 112, 154, 0.2);
+        }
+
+        .demo-section h2 {
+            color: #fa709a;
+            margin-bottom: 25px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .code-block {
+            background: #1a1a2e;
+            padding: 25px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #fa709a;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block code {
+            color: #a8dadc;
+            line-height: 1.8;
+        }
+
+        .pricing-table {
+            width: 100%;
+            margin: 30px 0;
+            border-collapse: collapse;
+        }
+
+        .pricing-table th,
+        .pricing-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(250, 112, 154, 0.2);
+        }
+
+        .pricing-table th {
+            background: rgba(250, 112, 154, 0.2);
+            color: #fa709a;
+            font-weight: 600;
+        }
+
+        .pricing-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .provider-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid rgba(250, 112, 154, 0.3);
+            text-align: center;
+        }
+
+        .provider-card.winner {
+            border-color: #4ade80;
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+        }
+
+        .provider-card h4 {
+            color: #fa709a;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .provider-card.winner h4 {
+            color: #4ade80;
+        }
+
+        .price {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #fa709a;
+            margin: 20px 0;
+        }
+
+        .provider-card.winner .price {
+            color: #4ade80;
+        }
+
+        .savings-badge {
+            display: inline-block;
+            background: #4ade80;
+            color: #0f0f23;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .cta-section {
+            text-align: center;
+            margin: 60px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #0f0f23;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(250, 112, 154, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(250, 112, 154, 0.6);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 1px solid rgba(250, 112, 154, 0.2);
+            color: #888;
+        }
+
+        .mimo-badge {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: rgba(250, 112, 154, 0.2);
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #fa709a;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>☁️ Cloud Cost Calculator</h1>
+            <p class="subtitle">Estimate AWS, GCP, and Azure costs from configuration</p>
+            <p class="tagline">Multi-cloud • Free tier detection • Cost optimization</p>
+            
+            <div class="provider-badges">
+                <div class="provider-badge">AWS</div>
+                <div class="provider-badge">GCP</div>
+                <div class="provider-badge">Azure</div>
+            </div>
+        </header>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Accurate Estimates</h3>
+                <p>Calculate monthly and annual costs based on real cloud provider pricing.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🎁</div>
+                <h3>Free Tier Detection</h3>
+                <p>Automatically applies free tier discounts. Save money on eligible resources.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Cost Breakdown</h3>
+                <p>Detailed analysis by resource type. Know exactly where your money goes.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <h3>Provider Comparison</h3>
+                <p>Compare costs across AWS, GCP, and Azure. Choose the most cost-effective option.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3>Optimization Tips</h3>
+                <p>AI-powered recommendations to reduce costs. Save up to 50% on infrastructure.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>Config File Support</h3>
+                <p>Parse JSON and Terraform files. Integrate with existing infrastructure as code.</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Example Cost Estimate</h2>
+            
+            <h3 style="color: #fa709a; margin: 30px 0 15px 0;">Configuration</h3>
+            <div class="code-block">
+                <code>{<br>
+&nbsp;&nbsp;"provider": "aws",<br>
+&nbsp;&nbsp;"resources": [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"name": "web-server",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "ec2.t3.micro",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"quantity": 2<br>
+&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"name": "storage",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "s3.standard",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"quantity": 100<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;]<br>
+}</code>
+            </div>
+
+            <h3 style="color: #fa709a; margin: 30px 0 15px 0;">Cost Breakdown</h3>
+            <table class="pricing-table">
+                <thead>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Monthly Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>web-server</td>
+                        <td>ec2.t3.micro</td>
+                        <td>1,460 hours</td>
+                        <td>$15.18</td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td colspan="3" style="color: #4ade80; font-size: 0.9em;">└─ Free tier discount: -$7.80</td>
+                    </tr>
+                    <tr>
+                        <td>storage</td>
+                        <td>s3.standard</td>
+                        <td>100 GB</td>
+                        <td>$2.30</td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td colspan="3" style="color: #4ade80; font-size: 0.9em;">└─ Free tier discount: -$0.12</td>
+                    </tr>
+                    <tr style="font-weight: bold; background: rgba(250, 112, 154, 0.1);">
+                        <td colspan="3">TOTAL</td>
+                        <td>$17.48/month</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="demo-section">
+            <h2>Provider Comparison</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: #b0b0b0;">
+                Same infrastructure across different cloud providers
+            </p>
+            
+            <div class="comparison-grid">
+                <div class="provider-card winner">
+                    <h4>🏆 GCP</h4>
+                    <div class="price">$16.50</div>
+                    <div style="color: #888;">per month</div>
+                    <div style="margin-top: 20px;">
+                        <span class="savings-badge">Cheapest</span>
+                    </div>
+                </div>
+
+                <div class="provider-card">
+                    <h4>AWS</h4>
+                    <div class="price">$18.28</div>
+                    <div style="color: #888;">per month</div>
+                    <div style="margin-top: 20px; color: #888;">
+                        +$1.78 vs GCP
+                    </div>
+                </div>
+
+                <div class="provider-card">
+                    <h4>Azure</h4>
+                    <div class="price">$19.12</div>
+                    <div style="color: #888;">per month</div>
+                    <div style="margin-top: 20px; color: #888;">
+                        +$2.62 vs GCP
+                    </div>
+                </div>
+            </div>
+
+            <p style="text-align: center; margin-top: 30px; color: #4ade80; font-size: 1.2em;">
+                💰 Save $31.44/year by choosing GCP
+            </p>
+        </div>
+
+        <div class="demo-section">
+            <h2>Quick Start</h2>
+            
+            <h3 style="color: #fa709a; margin: 30px 0 15px 0;">1. Create Configuration</h3>
+            <div class="code-block">
+                <code><span style="color: #888;"># infrastructure.json</span><br>
+{<br>
+&nbsp;&nbsp;"provider": "aws",<br>
+&nbsp;&nbsp;"resources": [...]<br>
+}</code>
+            </div>
+
+            <h3 style="color: #fa709a; margin: 30px 0 15px 0;">2. Calculate Costs</h3>
+            <div class="code-block">
+                <code><span style="color: #888;"># Basic estimation</span><br>
+python calculator.py infrastructure.json<br><br>
+<span style="color: #888;"># Export JSON report</span><br>
+python calculator.py infrastructure.json --json report.json<br><br>
+<span style="color: #888;"># Compare providers</span><br>
+python optimizer.py compare infrastructure.json<br><br>
+<span style="color: #888;"># Get optimization tips</span><br>
+python optimizer.py optimize infrastructure.json</code>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Supported Resources</h2>
+            
+            <table class="pricing-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>AWS</th>
+                        <th>GCP</th>
+                        <th>Azure</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Compute</strong></td>
+                        <td>EC2, Lambda</td>
+                        <td>Compute Engine, Cloud Functions</td>
+                        <td>Virtual Machines, Functions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Storage</strong></td>
+                        <td>S3, EBS</td>
+                        <td>Cloud Storage, Persistent Disk</td>
+                        <td>Blob Storage, Managed Disks</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Database</strong></td>
+                        <td>RDS</td>
+                        <td>Cloud SQL</td>
+                        <td>SQL Database</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Network</strong></td>
+                        <td>Data Transfer, CloudFront</td>
+                        <td>Network Egress</td>
+                        <td>Bandwidth</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="demo-section">
+            <h2>Use Cases</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <h3>💼 Startup Planning</h3>
+                    <p>Estimate infrastructure costs before launch. Budget accurately from day one.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔄 Cloud Migration</h3>
+                    <p>Compare costs when migrating between cloud providers. Make informed decisions.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📉 Cost Optimization</h3>
+                    <p>Find savings opportunities in existing infrastructure. Reduce monthly bills.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🚀 CI/CD Integration</h3>
+                    <p>Validate infrastructure costs in deployment pipelines. Prevent cost surprises.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <a href="https://github.com" class="btn">View on GitHub</a>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 Cloud Cost Calculator. Open source and free to use.</p>
+            <div class="mimo-badge">Powered by MiMo V2.5</div>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "provider": "aws",
+  "resources": [
+    {"type": "ec2", "size": "t3.medium", "count": 3},
+    {"type": "rds", "size": "db.t3.medium", "count": 1},
+    {"type": "s3", "gb": 500, "count": 1},
+    {"type": "elb", "count": 1},
+    {"type": "lambda", "invocations_monthly": 5000000, "count": 1}
+  ]
+}
